@@ -11,7 +11,6 @@ import {
   SidebarFooter,
 } from '@/components/ui/sidebar';
 import { UetPeshawarLogo } from '@/components/icons';
-import { Button } from '@/components/ui/button';
 import {
   LayoutDashboard,
   ArrowRightLeft,
@@ -19,13 +18,15 @@ import {
   Terminal,
   Settings,
   CircleHelp,
+  Send
 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
+import { config } from '@/lib/data';
 
 const memberNav = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { name: 'Transactions', href: '/transactions', icon: ArrowRightLeft },
-  { name: 'Send Money', href: '/send', icon: ArrowRightLeft },
+  { name: 'Send Money', href: '/send', icon: Send },
 ];
 
 const adminNav = [
@@ -39,20 +40,30 @@ export function AppSidebar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const role = searchParams.get('role');
-  const navItems = user.role === 'admin' ? adminNav : memberNav;
+  
+  const navItems = user?.role === 'admin' ? adminNav : memberNav;
 
   const isActive = (href: string) => {
     // Handle exact match for admin overview
-    if (href === '/admin') return pathname === href;
-    return pathname.startsWith(href) && href !== '/dashboard' || pathname === href;
+    if (href === '/admin' && pathname === '/admin') return true;
+    // Handle cases where the path starts with the href, but isn't just the base dashboard
+    if (href !== '/admin' && pathname.startsWith(href)) return true;
+    // Default dashboard case
+    if (href === '/dashboard' && pathname === '/dashboard') return true;
+
+    return false;
   };
+  
+  if (!user) {
+    return null; // Or a loading skeleton
+  }
 
   return (
     <Sidebar>
       <SidebarHeader>
-        <Link href={role === 'admin' ? '/admin' : '/dashboard'} className="flex items-center gap-2">
+        <Link href={role === 'admin' ? '/admin?role=admin' : '/dashboard'} className="flex items-center gap-2">
           <UetPeshawarLogo className="h-8 w-8 text-primary" />
-          <span className="text-xl font-bold tracking-tight">UET SmartPay</span>
+          <span className="text-lg font-bold tracking-tight">{config.system_name.split(' ')[0]}</span>
         </Link>
       </SidebarHeader>
       <SidebarContent className="p-2">

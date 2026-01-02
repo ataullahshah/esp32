@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge";
-import { users as initialUsers } from "@/lib/data";
+import { users as initialUsers, config } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,33 +21,19 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 
-function EditUserDialog({ user, onUpdate, children, trigger }: { user: User, onUpdate: (user: User) => void, children: React.ReactNode, trigger: React.ReactNode }) {
-    const [open, setOpen] = React.useState(false);
-    
-    return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>{trigger}</DialogTrigger>
-            <DialogContent>
-                {children}
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-
 export function UsersTable() {
     const [searchTerm, setSearchTerm] = React.useState('');
     const [users, setUsers] = React.useState<User[]>(initialUsers);
     const { toast } = useToast();
 
     const handleUpdateUser = (updatedUser: User) => {
-        setUsers(prev => prev.map(u => u.id === updatedUser.id ? updatedUser : u));
+        setUsers(prev => prev.map(u => u.card_id === updatedUser.card_id ? updatedUser : u));
     };
 
     const toggleUserStatus = (userId: string) => {
         setUsers(prev =>
             prev.map(u =>
-                u.id === userId
+                u.card_id === userId
                     ? { ...u, status: u.status === 'active' ? 'inactive' : 'active' }
                     : u
             )
@@ -57,7 +43,7 @@ export function UsersTable() {
     const filteredUsers = users.filter(user =>
         user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.nfcCardId?.toLowerCase().includes(searchTerm.toLowerCase())
+        user.card_id?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     return (
@@ -80,20 +66,18 @@ export function UsersTable() {
                         <TableRow>
                             <TableHead>User</TableHead>
                             <TableHead>Card ID</TableHead>
-                            <TableHead>Role</TableHead>
+                            <TableHead>Phone</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead>Wallet Balance</TableHead>
-                             <TableHead>Daily Limit</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {filteredUsers.map((user) => (
-                            <TableRow key={user.id}>
+                            <TableRow key={user.card_id}>
                                 <TableCell>
                                     <div className="flex items-center">
                                         <Avatar className="h-9 w-9">
-                                            <AvatarImage src={user.avatarUrl} alt="Avatar" />
                                             <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                                         </Avatar>
                                         <div className="ml-4 space-y-1">
@@ -103,23 +87,22 @@ export function UsersTable() {
                                     </div>
                                 </TableCell>
                                 <TableCell>
-                                    {user.nfcCardId ? (
+                                    {user.card_id ? (
                                         <div className="flex items-center font-mono text-sm">
                                             <CreditCard className="mr-2 h-4 w-4 text-muted-foreground" />
-                                            {user.nfcCardId}
+                                            {user.card_id}
                                         </div>
                                     ) : (
                                         <span className="text-sm text-muted-foreground">N/A</span>
                                     )}
                                 </TableCell>
-                                <TableCell><span className="capitalize">{user.role}</span></TableCell>
+                                <TableCell>{user.phone}</TableCell>
                                 <TableCell>
                                     <Badge variant={user.status === 'active' ? 'secondary' : 'destructive'}>
                                         {user.status}
                                     </Badge>
                                 </TableCell>
-                                <TableCell>PKR {user.walletBalance.toFixed(2)}</TableCell>
-                                <TableCell>PKR {user.dailyTransactionLimit.toFixed(2)}</TableCell>
+                                <TableCell>{config.currency} {user.balance.toFixed(2)}</TableCell>
                                 <TableCell className="text-right">
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
@@ -133,11 +116,10 @@ export function UsersTable() {
                                             <DropdownMenuItem onClick={() => toast({ title: "Details", description: `Viewing details for ${user.name}`})}>View Details</DropdownMenuItem>
                                             
                                             <EditBalanceDialog user={user} onUpdate={handleUpdateUser} />
-                                            <SetDailyLimitDialog user={user} onUpdate={handleUpdateUser} />
                                             
                                             <DropdownMenuItem
                                                 className="text-red-500"
-                                                onClick={() => toggleUserStatus(user.id)}
+                                                onClick={() => toggleUserStatus(user.card_id)}
                                             >
                                                 {user.status === 'active' ? 'Disable Account' : 'Enable Account'}
                                             </DropdownMenuItem>
@@ -155,7 +137,7 @@ export function UsersTable() {
 
 function EditBalanceDialog({ user, onUpdate }: { user: User; onUpdate: (user: User) => void }) {
     const [open, setOpen] = React.useState(false);
-    const [balance, setBalance] = React.useState(user.walletBalance.toString());
+    const [balance, setBalance] = React.useState(user.balance.toString());
     const { toast } = useToast();
 
     const handleSave = () => {
@@ -164,7 +146,7 @@ function EditBalanceDialog({ user, onUpdate }: { user: User; onUpdate: (user: Us
             toast({ variant: 'destructive', title: 'Invalid amount' });
             return;
         }
-        onUpdate({ ...user, walletBalance: newBalance });
+        onUpdate({ ...user, balance: newBalance });
         toast({ title: 'Success', description: `Balance for ${user.name} updated.` });
         setOpen(false);
     };
@@ -184,63 +166,13 @@ function EditBalanceDialog({ user, onUpdate }: { user: User; onUpdate: (user: Us
                 <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="balance" className="text-right">
-                            Balance (PKR)
+                            Balance ({config.currency})
                         </Label>
                         <Input
                             id="balance"
                             type="number"
                             value={balance}
                             onChange={(e) => setBalance(e.target.value)}
-                            className="col-span-3"
-                        />
-                    </div>
-                </div>
-                <DialogFooter>
-                    <Button onClick={handleSave}>Save Changes</Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-function SetDailyLimitDialog({ user, onUpdate }: { user: User; onUpdate: (user: User) => void }) {
-    const [open, setOpen] = React.useState(false);
-    const [limit, setLimit] = React.useState(user.dailyTransactionLimit.toString());
-    const { toast } = useToast();
-
-    const handleSave = () => {
-        const newLimit = parseFloat(limit);
-        if (isNaN(newLimit)) {
-            toast({ variant: 'destructive', title: 'Invalid amount' });
-            return;
-        }
-        onUpdate({ ...user, dailyTransactionLimit: newLimit });
-        toast({ title: 'Success', description: `Daily limit for ${user.name} updated.` });
-        setOpen(false);
-    };
-
-    return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>Set Daily Limit</DropdownMenuItem>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Set Daily Limit for {user.name}</DialogTitle>
-                    <DialogDescription>
-                        Set a new daily transaction limit for this user.
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="limit" className="text-right">
-                            Limit (PKR)
-                        </Label>
-                        <Input
-                            id="limit"
-                            type="number"
-                            value={limit}
-                            onChange={(e) => setLimit(e.target.value)}
                             className="col-span-3"
                         />
                     </div>

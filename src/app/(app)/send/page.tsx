@@ -46,8 +46,9 @@ export default function SendMoneyPage() {
   });
 
   function onSubmit(values: z.infer<typeof sendMoneySchema>) {
+    if (!user) return;
     const recipientUser = users.find(
-      (u) => u.id === values.recipient || u.email === values.recipient
+      (u) => u.card_id === values.recipient || u.email === values.recipient || u.phone === values.recipient
     );
 
     if (!recipientUser) {
@@ -57,7 +58,7 @@ export default function SendMoneyPage() {
       });
       return;
     }
-    if (recipientUser.id === user.id) {
+    if (recipientUser.card_id === user.card_id) {
         form.setError('recipient', {
             type: 'manual',
             message: 'You cannot send money to yourself.',
@@ -65,7 +66,7 @@ export default function SendMoneyPage() {
         return;
     }
 
-    if (user.walletBalance < values.amount) {
+    if (user.balance < values.amount) {
         form.setError('amount', {
             type: 'manual',
             message: 'Insufficient balance.',
@@ -93,7 +94,7 @@ export default function SendMoneyPage() {
         <CardHeader>
           <CardTitle>Send Money</CardTitle>
           <CardDescription>
-            Quickly send money to another user in the UET SmartPay network.
+            Quickly send money to another user in the ESP32 Smart Payment System network.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -104,10 +105,10 @@ export default function SendMoneyPage() {
                 name="recipient"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Recipient ID or Email</FormLabel>
+                    <FormLabel>Recipient Card ID, Email, or Phone</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Enter user ID or email"
+                        placeholder="Enter user ID, email, or phone"
                         {...field}
                       />
                     </FormControl>
@@ -124,7 +125,7 @@ export default function SendMoneyPage() {
                     <FormControl>
                         <div className="relative">
                             <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">PKR</span>
-                            <Input type="number" placeholder="0.00" className="pl-9" {...field} />
+                            <Input type="number" placeholder="0.00" className="pl-12" {...field} />
                         </div>
                     </FormControl>
                     <FormMessage />

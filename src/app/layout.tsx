@@ -2,10 +2,12 @@ import type {Metadata} from 'next';
 import { Toaster } from "@/components/ui/toaster";
 import './globals.css';
 import { cn } from '@/lib/utils';
+import { config } from '@/lib/data';
+import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'UET SmartPay - Mechatronics Engineering Dept.',
-  description: 'An ESP32-based digital payment system for UET Peshawar.',
+  title: `${config.system_name} - Mechatronics Engineering Dept.`,
+  description: `An ESP32-based digital payment system for UET Peshawar.`,
 };
 
 export default function RootLayout({
@@ -21,8 +23,15 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn('font-body antialiased')} suppressHydrationWarning>
-        {children}
-        <Toaster />
+        <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+        >
+            {children}
+            <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

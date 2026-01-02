@@ -1,8 +1,9 @@
 'use client';
-import { transactions as allTransactions } from "@/lib/data";
+import { transactions as allTransactions, config } from "@/lib/data";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Transaction } from '@/lib/types';
+import { ArrowRight } from "lucide-react";
 
 interface TransactionsTableProps {
   title: string;
@@ -24,25 +25,19 @@ export function TransactionsTable({ title, limit }: TransactionsTableProps) {
             <div className="space-y-8">
               {transactions.map((tx: Transaction) => (
                   <div key={tx.id} className="flex items-center">
-                    <div className="flex items-center">
-                      <Avatar className="h-9 w-9">
-                        <AvatarImage src={tx.fromUserAvatar || ''} alt="Sender" />
-                        <AvatarFallback>{tx.fromUserName ? tx.fromUserName.charAt(0) : 'S'}</AvatarFallback>
-                      </Avatar>
-                      <span className="mx-2 text-muted-foreground">&rarr;</span>
-                      <Avatar className="h-9 w-9">
-                        <AvatarImage src={tx.toUserAvatar || ''} alt="Receiver" />
-                        <AvatarFallback>{tx.toUserName ? tx.toUserName.charAt(0) : 'R'}</AvatarFallback>
-                      </Avatar>
+                    <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium w-20 truncate">{tx.from}</p>
+                        <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                        <p className="text-sm font-medium w-20 truncate">{tx.to}</p>
                     </div>
                     <div className="ml-4 space-y-1">
-                      <p className="text-sm font-medium leading-none">{tx.description}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {tx.fromUserName} to {tx.toUserName}
+                      <p className="text-sm font-medium leading-none">{tx.action || tx.type}</p>
+                      <p className="text-sm text-muted-foreground capitalize">
+                        {tx.type.replace('_', ' ').toLowerCase()}
                       </p>
                     </div>
                     <div className={`ml-auto font-medium text-foreground`}>
-                        PKR {tx.amount.toFixed(2)}
+                        {config.currency} {Number(tx.amount).toFixed(2)}
                     </div>
                   </div>
               ))}

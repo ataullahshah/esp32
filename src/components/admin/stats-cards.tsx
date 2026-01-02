@@ -1,19 +1,19 @@
 'use client';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { users, terminals, transactions } from "@/lib/data";
+import { users, terminals, transactions, config } from "@/lib/data";
 import { Users, Terminal, Wallet, Activity } from "lucide-react";
 
 export function StatsCards() {
     const totalUsers = users.length;
     const activeTerminals = terminals.filter(t => t.status === 'active').length;
     const totalTransactionVolume = transactions.reduce((acc, tx) => tx.status === 'completed' ? acc + tx.amount : acc, 0);
-    const pendingTransactions = transactions.filter(t => t.status === 'pending').length;
+    const systemBalance = config.system_balance;
 
     const stats = [
         { title: "Total Users", value: totalUsers, icon: Users, change: "+2 this month" },
         { title: "Active Terminals", value: activeTerminals, icon: Terminal, change: `${terminals.length} total` },
-        { title: "Transaction Volume (PKR)", value: `${totalTransactionVolume.toLocaleString('en-US', {maximumFractionDigits: 0})}`, icon: Wallet, change: "+12% from last month" },
-        { title: "Pending Transactions", value: pendingTransactions, icon: Activity, change: "Requires action" },
+        { title: `Transaction Volume (${config.currency})`, value: `${totalTransactionVolume.toLocaleString('en-US', {maximumFractionDigits: 0})}`, icon: Wallet, change: "+12% from last month" },
+        { title: `System Balance (${config.currency})`, value: systemBalance.toLocaleString('en-US', {maximumFractionDigits: 0}), icon: Activity, change: "Live system funds" },
     ];
 
     return (

@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { ArrowRight, CreditCard, Users, Zap } from 'lucide-react';
 import { UetPeshawarLogo } from '@/components/icons';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { config } from '@/lib/data';
 
 const heroImage = PlaceHolderImages.find(p => p.id === 'hero-image');
 
@@ -14,7 +15,7 @@ export default function Home() {
       <header className="container mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
           <UetPeshawarLogo className="h-10 w-10 text-primary" />
-          <span className="text-xl font-bold tracking-tight">UET SmartPay</span>
+          <span className="text-xl font-bold tracking-tight">{config.system_name}</span>
         </Link>
         <div className="flex items-center gap-4">
           <Button variant="ghost" asChild>

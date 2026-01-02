@@ -9,10 +9,10 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge";
-import { transactions as allTransactions } from "@/lib/data";
+import { transactions as allTransactions, users as allUsers, config } from "@/lib/data";
 import { useAuth } from '@/hooks/use-auth';
-import type { Transaction } from '@/lib/types';
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import type { Transaction, User } from '@/lib/types';
+import { Avatar, AvatarFallback } from '../ui/avatar';
 import { format } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
@@ -20,9 +20,10 @@ import { Button } from '../ui/button';
 
 export function TransactionsTable() {
     const { user } = useAuth();
+    
     const userTransactions = React.useMemo(() => 
-        allTransactions.filter(tx => tx.fromUserId === user.id || tx.toUserId === user.id),
-        [user.id]
+        user ? allTransactions.filter(tx => tx.from === user.card_id || tx.to === user.card_id) : [],
+        [user]
     );
 
     const [transactions, setTransactions] = React.useState<Transaction[]>(userTransactions);
@@ -33,11 +34,15 @@ export function TransactionsTable() {
     React.useEffect(() => {
         let filtered = userTransactions;
         if (filter !== 'all') {
-            filtered = userTransactions.filter(tx => tx.type === filter);
+            filtered = userTransactions.filter(tx => tx.type.toLowerCase().includes(filter.toLowerCase()));
         }
         setTransactions(filtered);
         setCurrentPage(1);
     }, [filter, userTransactions]);
+
+    if (!user) {
+        return <p>Loading...</p>;
+    }
 
     const totalPages = Math.ceil(transactions.length / itemsPerPage);
     const paginatedTransactions = transactions.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
@@ -59,9 +64,9 @@ export function TransactionsTable() {
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem value="all">All</SelectItem>
-                            <SelectItem value="merchant">Merchant</SelectItem>
-                            <SelectItem value="p2p">Peer-to-peer</SelectItem>
-                            <SelectItem value="top-up">Top-up</SelectItem>
+                            <SelectItem value="BALANCE_ADJUSTMENT">Adjustment</SelectItem>
+                            <SelectItem value="BALANCE_UPDATE">Update</SelectItem>
+                            <SelectItem value="sample">Sample</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
@@ -79,40 +84,39 @@ export function TransactionsTable() {
                     </TableHeader>
                     <TableBody>
                         {paginatedTransactions.map((tx) => {
-                            const isSender = tx.fromUserId === user.id;
-                            const otherPartyUser = isSender
-                                ? { name: tx.toUserName, avatar: tx.toUserAvatar }
-                                : { name: tx.fromUserName, avatar: tx.fromUserAvatar };
-                            const amountPrefix = isSender && tx.type !== 'top-up' ? '-' : '+';
-                            const amountColor = isSender && tx.type !== 'top-up' ? 'text-red-500' : 'text-green-500';
+                            const isSender = tx.from === user.card_id;
+                             const otherPartyId = isSender ? tx.to : tx.from;
+                            const otherParty = allUsers.find(u => u.card_id === otherPartyId || u.name === otherPartyId) || { name: otherPartyId };
+
+                            const amountPrefix = isSender && tx.type !== 'BALANCE_UPDATE' ? '-' : '+';
+                            const amountColor = isSender && tx.type !== 'BALANCE_UPDATE' ? 'text-red-500' : 'text-green-500';
 
                             return (
                                 <TableRow key={tx.id}>
                                     <TableCell>
                                         <div className="flex items-center">
                                             <Avatar className="h-9 w-9">
-                                                <AvatarImage src={otherPartyUser.avatar || ''} alt="Avatar" />
-                                                <AvatarFallback>{otherPartyUser.name ? otherPartyUser.name.charAt(0) : '?'}</AvatarFallback>
+                                                <AvatarFallback>{otherParty.name ? otherParty.name.charAt(0) : '?'}</AvatarFallback>
                                             </Avatar>
                                             <div className="ml-4 space-y-1">
-                                                <p className="text-sm font-medium leading-none">{tx.description}</p>
+                                                <p className="text-sm font-medium leading-none">{tx.action || tx.item || 'Transaction'}</p>
                                                 <p className="text-sm text-muted-foreground">
-                                                  {isSender ? `To: ${otherPartyUser.name}` : `From: ${otherPartyUser.name || 'External'}`}
+                                                  {isSender ? `To: ${otherParty.name}` : `From: ${otherParty.name || 'External'}`}
                                                 </p>
                                             </div>
                                         </div>
                                     </TableCell>
                                     <TableCell>
-                                        <Badge variant="outline" className="capitalize">{tx.type}</Badge>
+                                        <Badge variant="outline" className="capitalize">{tx.type.replace(/_/g, ' ').toLowerCase()}</Badge>
                                     </TableCell>
                                     <TableCell>
-                                        <Badge variant={tx.status === 'completed' ? 'default' : tx.status === 'pending' ? 'secondary' : 'destructive'} className="capitalize bg-opacity-20">
-                                            {tx.status}
+                                        <Badge variant={tx.status === 'completed' ? 'default' : 'secondary'} className="capitalize bg-opacity-20">
+                                            {tx.status || 'Completed'}
                                         </Badge>
                                     </TableCell>
-                                    <TableCell>{format(tx.timestamp, 'MMM d, yyyy')}</TableCell>
+                                    <TableCell>{format(new Date(tx.timestamp), 'MMM d, yyyy')}</TableCell>
                                     <TableCell className={`text-right font-medium ${amountColor}`}>
-                                      {amountPrefix}PKR {tx.amount.toFixed(2)}
+                                      {amountPrefix}{config.currency} {Number(tx.amount).toFixed(2)}
                                     </TableCell>
                                 </TableRow>
                             );

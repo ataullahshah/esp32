@@ -9,7 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge";
-import { terminals as initialTerminals, users } from "@/lib/data";
+import { terminals as initialTerminals, users, config } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, PlusCircle, Terminal as TerminalIcon } from 'lucide-react';
@@ -32,27 +32,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 function AddTerminalDialog({ onAddTerminal }: { onAddTerminal: (terminal: Terminal) => void }) {
     const [open, setOpen] = React.useState(false);
     const [location, setLocation] = React.useState('');
-    const [fixedAmount, setFixedAmount] = React.useState('');
+    const [merchant, setMerchant] = React.useState('');
     const { toast } = useToast();
 
     const handleAdd = () => {
-        if (!location) {
-            toast({ variant: 'destructive', title: 'Error', description: 'Location is required.' });
+        if (!location || !merchant) {
+            toast({ variant: 'destructive', title: 'Error', description: 'All fields are required.' });
             return;
         }
 
         const newTerminal: Terminal = {
-            id: `term-${Math.floor(Math.random() * 1000)}`,
+            id: `esp32_${Math.floor(Math.random() * 1000)}`,
             location,
             status: 'active',
-            fixedAmount: fixedAmount ? parseFloat(fixedAmount) : null,
-            administrator: 'Admin User',
+            merchant,
         };
         
         onAddTerminal(newTerminal);
         toast({ title: 'Success', description: 'Terminal added successfully.' });
         setLocation('');
-        setFixedAmount('');
+        setMerchant('');
         setOpen(false);
     };
 
@@ -76,8 +75,8 @@ function AddTerminalDialog({ onAddTerminal }: { onAddTerminal: (terminal: Termin
                         <Input id="location" value={location} onChange={(e) => setLocation(e.target.value)} className="col-span-3" />
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="fixedAmount" className="text-right">Fixed Amount (PKR)</Label>
-                        <Input id="fixedAmount" type="number" placeholder="Optional (e.g., 100)" value={fixedAmount} onChange={(e) => setFixedAmount(e.target.value)} className="col-span-3" />
+                        <Label htmlFor="merchant" className="text-right">Merchant</Label>
+                        <Input id="merchant" placeholder="e.g., canteen" value={merchant} onChange={(e) => setMerchant(e.target.value)} className="col-span-3" />
                     </div>
                 </div>
                 <DialogFooter>
@@ -134,8 +133,7 @@ export function TerminalsTable() {
                             <TableHead>Terminal ID</TableHead>
                             <TableHead>Location</TableHead>
                             <TableHead>Status</TableHead>
-                            <TableHead>Fixed Amount</TableHead>
-                            <TableHead>Administrator</TableHead>
+                            <TableHead>Merchant</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -154,10 +152,7 @@ export function TerminalsTable() {
                                         {terminal.status}
                                     </Badge>
                                 </TableCell>
-                                <TableCell>
-                                    {terminal.fixedAmount ? `PKR ${terminal.fixedAmount.toFixed(2)}` : 'Dynamic'}
-                                </TableCell>
-                                <TableCell>{terminal.administrator}</TableCell>
+                                <TableCell>{terminal.merchant}</TableCell>
                                 <TableCell className="text-right">
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
@@ -169,7 +164,7 @@ export function TerminalsTable() {
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                             <DropdownMenuItem>Edit Location</DropdownMenuItem>
-                                            <DropdownMenuItem>Set Fixed Amount</DropdownMenuItem>
+                                            <DropdownMenuItem>Assign Merchant</DropdownMenuItem>
                                             <DropdownMenuItem
                                                 className="text-red-500"
                                                 onClick={() => toggleTerminalStatus(terminal.id)}

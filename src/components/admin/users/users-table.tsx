@@ -17,10 +17,32 @@ import { MoreHorizontal } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import type { User } from '@/lib/types';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+
+function EditUserDialog({ user, onUpdate, children, trigger }: { user: User, onUpdate: (user: User) => void, children: React.ReactNode, trigger: React.ReactNode }) {
+    const [open, setOpen] = React.useState(false);
+    
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>{trigger}</DialogTrigger>
+            <DialogContent>
+                {children}
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 
 export function UsersTable() {
     const [searchTerm, setSearchTerm] = React.useState('');
     const [users, setUsers] = React.useState<User[]>(initialUsers);
+    const { toast } = useToast();
+
+    const handleUpdateUser = (updatedUser: User) => {
+        setUsers(prev => prev.map(u => u.id === updatedUser.id ? updatedUser : u));
+    };
 
     const toggleUserStatus = (userId: string) => {
         setUsers(prev =>
@@ -59,6 +81,7 @@ export function UsersTable() {
                             <TableHead>Role</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead>Wallet Balance</TableHead>
+                             <TableHead>Daily Limit</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -84,6 +107,7 @@ export function UsersTable() {
                                     </Badge>
                                 </TableCell>
                                 <TableCell>${user.walletBalance.toFixed(2)}</TableCell>
+                                <TableCell>${user.dailyTransactionLimit.toFixed(2)}</TableCell>
                                 <TableCell className="text-right">
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
@@ -94,9 +118,11 @@ export function UsersTable() {
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                            <DropdownMenuItem>View Details</DropdownMenuItem>
-                                            <DropdownMenuItem>Edit Balance</DropdownMenuItem>
-                                            <DropdownMenuItem>Set Daily Limit</DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => toast({ title: "Details", description: `Viewing details for ${user.name}`})}>View Details</DropdownMenuItem>
+                                            
+                                            <EditBalanceDialog user={user} onUpdate={handleUpdateUser} />
+                                            <SetDailyLimitDialog user={user} onUpdate={handleUpdateUser} />
+                                            
                                             <DropdownMenuItem
                                                 className="text-red-500"
                                                 onClick={() => toggleUserStatus(user.id)}
@@ -112,5 +138,105 @@ export function UsersTable() {
                 </Table>
             </CardContent>
         </Card>
+    );
+}
+
+function EditBalanceDialog({ user, onUpdate }: { user: User; onUpdate: (user: User) => void }) {
+    const [open, setOpen] = React.useState(false);
+    const [balance, setBalance] = React.useState(user.walletBalance.toString());
+    const { toast } = useToast();
+
+    const handleSave = () => {
+        const newBalance = parseFloat(balance);
+        if (isNaN(newBalance)) {
+            toast({ variant: 'destructive', title: 'Invalid amount' });
+            return;
+        }
+        onUpdate({ ...user, walletBalance: newBalance });
+        toast({ title: 'Success', description: `Balance for ${user.name} updated.` });
+        setOpen(false);
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>Edit Balance</DropdownMenuItem>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Edit Balance for {user.name}</DialogTitle>
+                    <DialogDescription>
+                        Set a new wallet balance for this user.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="balance" className="text-right">
+                            Balance
+                        </Label>
+                        <Input
+                            id="balance"
+                            type="number"
+                            value={balance}
+                            onChange={(e) => setBalance(e.target.value)}
+                            className="col-span-3"
+                        />
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button onClick={handleSave}>Save Changes</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function SetDailyLimitDialog({ user, onUpdate }: { user: User; onUpdate: (user: User) => void }) {
+    const [open, setOpen] = React.useState(false);
+    const [limit, setLimit] = React.useState(user.dailyTransactionLimit.toString());
+    const { toast } = useToast();
+
+    const handleSave = () => {
+        const newLimit = parseFloat(limit);
+        if (isNaN(newLimit)) {
+            toast({ variant: 'destructive', title: 'Invalid amount' });
+            return;
+        }
+        onUpdate({ ...user, dailyTransactionLimit: newLimit });
+        toast({ title: 'Success', description: `Daily limit for ${user.name} updated.` });
+        setOpen(false);
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>Set Daily Limit</DropdownMenuItem>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Set Daily Limit for {user.name}</DialogTitle>
+                    <DialogDescription>
+                        Set a new daily transaction limit for this user.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="limit" className="text-right">
+                            Limit
+                        </Label>
+                        <Input
+                            id="limit"
+                            type="number"
+                            value={limit}
+                            onChange={(e) => setLimit(e.target.value)}
+                            className="col-span-3"
+                        />
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button onClick={handleSave}>Save Changes</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     );
 }

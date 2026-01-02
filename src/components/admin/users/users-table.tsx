@@ -230,7 +230,7 @@ function SetDailyLimitDialog({ user, onUpdate }: { user: User; onUpdate: (user: 
                     <DialogDescription>
                         Set a new daily transaction limit for this user.
                     </DialogDescription>
-                </Header>
+                </DialogHeader>
                 <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="limit" className="text-right">

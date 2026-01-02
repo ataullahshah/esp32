@@ -20,7 +20,10 @@ import { Button } from '../ui/button';
 
 export function TransactionsTable() {
     const { user } = useAuth();
-    const userTransactions = allTransactions.filter(tx => tx.fromUserId === user.id || tx.toUserId === user.id);
+    const userTransactions = React.useMemo(() => 
+        allTransactions.filter(tx => tx.fromUserId === user.id || tx.toUserId === user.id),
+        [user.id]
+    );
 
     const [transactions, setTransactions] = React.useState<Transaction[]>(userTransactions);
     const [filter, setFilter] = React.useState('all');

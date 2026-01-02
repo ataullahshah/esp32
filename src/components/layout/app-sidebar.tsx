@@ -38,18 +38,15 @@ const adminNav = [
 export function AppSidebar() {
   const { user } = useAuth();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const role = searchParams.get('role');
   
   const navItems = user?.role === 'admin' ? adminNav : memberNav;
 
   const isActive = (href: string) => {
-    // Handle exact match for admin overview
-    if (href === '/admin' && pathname === '/admin') return true;
-    // Handle cases where the path starts with the href, but isn't just the base dashboard
-    if (href !== '/admin' && pathname.startsWith(href)) return true;
-    // Default dashboard case
-    if (href === '/dashboard' && pathname === '/dashboard') return true;
+    // Handle exact match for admin overview and dashboard
+    if ((href === '/admin' && pathname === '/admin') || (href === '/dashboard' && pathname === '/dashboard')) return true;
+    
+    // For other routes, check if the path starts with the href, but isn't the base admin/dashboard path
+    if (href !== '/admin' && href !== '/dashboard' && pathname.startsWith(href)) return true;
 
     return false;
   };
@@ -57,11 +54,16 @@ export function AppSidebar() {
   if (!user) {
     return null; // Or a loading skeleton
   }
+  
+  const constructHref = (baseHref: string) => {
+    return user?.role === 'admin' ? `${baseHref}?role=admin` : baseHref;
+  }
+
 
   return (
     <Sidebar>
       <SidebarHeader>
-        <Link href={role === 'admin' ? '/admin?role=admin' : '/dashboard'} className="flex items-center gap-2">
+        <Link href={user.role === 'admin' ? '/admin?role=admin' : '/dashboard'} className="flex items-center gap-2">
           <UetPeshawarLogo className="h-8 w-8 text-primary" />
           <span className="text-lg font-bold tracking-tight">{config.system_name.split(' ')[0]}</span>
         </Link>
@@ -75,7 +77,7 @@ export function AppSidebar() {
                   isActive={isActive(item.href)}
                   tooltip={{ children: item.name }}
                 >
-                  <Link href={`${item.href}${role === 'admin' ? '?role=admin' : ''}`}>
+                  <Link href={constructHref(item.href)}>
                     <item.icon />
                     <span>{item.name}</span>
                   </Link>

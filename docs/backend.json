@@ -1,0 +1,137 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile in the system.",
+      "type": "object",
+      "properties": {
+        "card_id": {
+          "type": "string",
+          "description": "The unique ID of the user's NFC card."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "balance": {
+          "type": "number",
+          "description": "The user's current wallet balance."
+        },
+        "role": {
+            "type": "string",
+            "enum": ["admin", "member"],
+            "description": "The user's role in the system."
+        },
+        "status": {
+            "type": "string",
+            "enum": ["active", "inactive"],
+            "description": "The user's account status."
+        }
+      },
+      "required": ["card_id", "name", "email", "balance", "role", "status"]
+    },
+    "Terminal": {
+        "title": "ESP32 Terminal",
+        "description": "Represents an ESP32 payment terminal.",
+        "type": "object",
+        "properties": {
+            "location": {
+                "type": "string",
+                "description": "The physical location of the terminal."
+            },
+            "merchant": {
+                "type": "string",
+                "description": "The merchant associated with the terminal."
+            },
+            "status": {
+                "type": "string",
+                "enum": ["active", "inactive"],
+                "description": "The operational status of the terminal."
+            }
+        },
+        "required": ["location", "status"]
+    },
+    "Transaction": {
+        "title": "Transaction Record",
+        "description": "Represents a single financial transaction.",
+        "type": "object",
+        "properties": {
+            "from": {
+                "type": "string",
+                "description": "The ID of the user or entity sending money."
+            },
+            "to": {
+                "type": "string",
+                "description": "The ID of the user or entity receiving money."
+            },
+            "amount": {
+                "type": "number"
+            },
+            "timestamp": {
+                "type": "string",
+                "format": "date-time"
+            },
+            "status": {
+                "type": "string",
+                "enum": ["pending", "completed", "failed"]
+            },
+            "type": {
+                "type": "string",
+                "description": "The type of transaction (e.g., P2P, merchant_payment)."
+            }
+        },
+        "required": ["from", "to", "amount", "timestamp", "status", "type"]
+    },
+    "CardTap": {
+        "title": "Card Tap Event",
+        "description": "A record of an NFC card being tapped on a terminal, initiating a transaction.",
+        "type": "object",
+        "properties": {
+            "card_id": {
+                "type": "string"
+            },
+            "terminal_id": {
+                "type": "string"
+            },
+            "amount": {
+                "type": "number"
+            },
+            "timestamp": {
+                "type": "string",
+                "format": "date-time"
+            },
+            "status": {
+                "type": "string",
+                "enum": ["pending", "processed", "error"]
+            }
+        },
+        "required": ["card_id", "terminal_id", "timestamp", "status"]
+    }
+  },
+  "auth": {
+    "providers": ["email_password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores public profiles for all users."
+    },
+    "/terminals/{terminalId}": {
+        "schema": { "$ref": "#/entities/Terminal" },
+        "description": "Stores information about registered ESP32 terminals."
+    },
+    "/transactions/{transactionId}": {
+        "schema": { "$ref": "#/entities/Transaction" },
+        "description": "A log of all completed, pending, or failed transactions."
+    },
+    "/card_taps/{tapId}": {
+        "schema": { "$ref": "#/entities/CardTap" },
+        "description": "A temporary collection to log raw card tap events from ESP32 terminals before they are processed."
+    }
+  }
+}

@@ -7,6 +7,7 @@ export type User = {
   walletBalance: number;
   status: 'active' | 'inactive';
   dailyTransactionLimit: number;
+  nfcCardId?: string;
 };
 
 export type Transaction = {

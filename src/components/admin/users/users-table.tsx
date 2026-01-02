@@ -13,7 +13,7 @@ import { users as initialUsers } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal } from 'lucide-react';
+import { CreditCard, MoreHorizontal } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import type { User } from '@/lib/types';
@@ -56,7 +56,8 @@ export function UsersTable() {
 
     const filteredUsers = users.filter(user =>
         user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.email.toLowerCase().includes(searchTerm.toLowerCase())
+        user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        user.nfcCardId?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     return (
@@ -66,7 +67,7 @@ export function UsersTable() {
                     <CardTitle>All Users</CardTitle>
                     <div className="w-full max-w-sm">
                         <Input 
-                            placeholder="Search by name or email..."
+                            placeholder="Search by name, email, or card ID..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
@@ -78,6 +79,7 @@ export function UsersTable() {
                     <TableHeader>
                         <TableRow>
                             <TableHead>User</TableHead>
+                            <TableHead>Card ID</TableHead>
                             <TableHead>Role</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead>Wallet Balance</TableHead>
@@ -99,6 +101,16 @@ export function UsersTable() {
                                             <p className="text-sm text-muted-foreground">{user.email}</p>
                                         </div>
                                     </div>
+                                </TableCell>
+                                <TableCell>
+                                    {user.nfcCardId ? (
+                                        <div className="flex items-center font-mono text-sm">
+                                            <CreditCard className="mr-2 h-4 w-4 text-muted-foreground" />
+                                            {user.nfcCardId}
+                                        </div>
+                                    ) : (
+                                        <span className="text-sm text-muted-foreground">N/A</span>
+                                    )}
                                 </TableCell>
                                 <TableCell><span className="capitalize">{user.role}</span></TableCell>
                                 <TableCell>
@@ -218,7 +230,7 @@ function SetDailyLimitDialog({ user, onUpdate }: { user: User; onUpdate: (user: 
                     <DialogDescription>
                         Set a new daily transaction limit for this user.
                     </DialogDescription>
-                </DialogHeader>
+                </Header>
                 <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="limit" className="text-right">

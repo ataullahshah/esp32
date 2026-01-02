@@ -15,6 +15,7 @@ export const users: User[] = [
     walletBalance: 10000.0,
     status: 'active',
     dailyTransactionLimit: 5000,
+    nfcCardId: 'A1-B2-C3-D4',
   },
   {
     id: 'user-2',
@@ -25,6 +26,7 @@ export const users: User[] = [
     walletBalance: 580.5,
     status: 'active',
     dailyTransactionLimit: 500,
+    nfcCardId: '11-22-33-44',
   },
   {
     id: 'user-3',
@@ -35,6 +37,7 @@ export const users: User[] = [
     walletBalance: 1250.75,
     status: 'active',
     dailyTransactionLimit: 1000,
+    nfcCardId: '55-66-77-88',
   },
   {
     id: 'user-4',
@@ -55,6 +58,7 @@ export const users: User[] = [
     walletBalance: 3200.0,
     status: 'active',
     dailyTransactionLimit: 1500,
+    nfcCardId: '99-AA-BB-CC',
   },
 ];
 

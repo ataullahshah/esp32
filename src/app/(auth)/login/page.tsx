@@ -10,55 +10,90 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Logo } from '@/components/icons';
+import { User, Shield } from 'lucide-react';
 
 export default function LoginPage() {
   return (
-    <Card className="mx-auto max-w-sm w-full">
-      <CardHeader className="space-y-1 text-center">
-        <Logo className="mx-auto h-12 w-12 text-primary" />
-        <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
-        <CardDescription>
-          Enter your email below to login to your account
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="m@example.com"
-              required
-              defaultValue="alice@example.com"
-            />
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center">
-              <Label htmlFor="password">Password</Label>
-              <Link
-                href="#"
-                className="ml-auto inline-block text-sm underline"
-              >
-                Forgot your password?
-              </Link>
-            </div>
-            <Input id="password" type="password" required defaultValue="password" />
-          </div>
-          <Button type="submit" className="w-full" asChild>
-            <Link href="/dashboard">Login</Link>
-          </Button>
-          <Button variant="outline" className="w-full" asChild>
-            <Link href="/dashboard?role=admin">Login as Admin</Link>
-          </Button>
+    <div className="w-full max-w-4xl mx-auto flex flex-col items-center">
+        <Logo className="mx-auto h-16 w-16 text-primary mb-4" />
+        <h1 className="text-3xl font-bold tracking-tight text-center mb-2">SmartPay IoT Access</h1>
+        <p className="text-muted-foreground text-center mb-8">Please select your role to sign in.</p>
+        
+        <div className="grid md:grid-cols-2 gap-8 w-full">
+            {/* Member Login Card */}
+            <Card>
+                <CardHeader className="text-center">
+                    <div className="mx-auto bg-primary/10 p-3 rounded-full w-fit">
+                        <User className="h-8 w-8 text-primary" />
+                    </div>
+                    <CardTitle className="text-2xl font-bold pt-4">Member Login</CardTitle>
+                    <CardDescription>
+                        Access your wallet and transaction history.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="member-email">Email</Label>
+                        <Input
+                        id="member-email"
+                        type="email"
+                        placeholder="m@example.com"
+                        required
+                        defaultValue="alice@example.com"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="member-password">Password</Label>
+                        <Input id="member-password" type="password" required defaultValue="password" />
+                    </div>
+                    <Button type="submit" className="w-full" asChild>
+                        <Link href="/dashboard">Login as Member</Link>
+                    </Button>
+                    <div className="mt-4 text-center text-sm">
+                        Don&apos;t have an account?{' '}
+                        <Link href="#" className="underline">
+                            Sign up
+                        </Link>
+                    </div>
+                    </div>
+                </CardContent>
+            </Card>
+
+            {/* Admin Login Card */}
+            <Card className="border-primary/50 shadow-lg">
+                <CardHeader className="text-center">
+                    <div className="mx-auto bg-primary/10 p-3 rounded-full w-fit">
+                        <Shield className="h-8 w-8 text-primary" />
+                    </div>
+                    <CardTitle className="text-2xl font-bold pt-4">Admin Login</CardTitle>
+                    <CardDescription>
+                        Manage users, terminals, and system settings.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="admin-email">Email</Label>
+                            <Input
+                            id="admin-email"
+                            type="email"
+                            placeholder="admin@smartpay.com"
+                            required
+                            defaultValue="admin@smartpay.com"
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="admin-password">Password</Label>
+                            <Input id="admin-password" type="password" required defaultValue="password" />
+                        </div>
+                        <Button type="submit" className="w-full" variant="default" asChild>
+                             <Link href="/admin?role=admin">Login as Admin</Link>
+                        </Button>
+                    </div>
+                </CardContent>
+            </Card>
         </div>
-        <div className="mt-4 text-center text-sm">
-          Don&apos;t have an account?{' '}
-          <Link href="#" className="underline">
-            Sign up
-          </Link>
-        </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }

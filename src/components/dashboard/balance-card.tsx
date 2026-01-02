@@ -14,7 +14,7 @@ export function BalanceCard() {
       </CardHeader>
       <CardContent>
         <div className="text-4xl font-bold">
-          ${user.walletBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          PKR {user.walletBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </div>
         <p className="text-xs text-muted-foreground">
           Available for payments

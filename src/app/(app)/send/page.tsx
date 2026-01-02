@@ -80,7 +80,7 @@ export default function SendMoneyPage() {
     
     toast({
       title: 'Success!',
-      description: `Successfully sent $${values.amount.toFixed(2)} to ${
+      description: `Successfully sent PKR ${values.amount.toFixed(2)} to ${
         recipientUser.name
       }.`,
     });
@@ -93,7 +93,7 @@ export default function SendMoneyPage() {
         <CardHeader>
           <CardTitle>Send Money</CardTitle>
           <CardDescription>
-            Quickly send money to another user in the SmartPay network.
+            Quickly send money to another user in the UET SmartPay network.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -120,11 +120,11 @@ export default function SendMoneyPage() {
                 name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Amount</FormLabel>
+                    <FormLabel>Amount (PKR)</FormLabel>
                     <FormControl>
                         <div className="relative">
-                            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">$</span>
-                            <Input type="number" placeholder="0.00" className="pl-7" {...field} />
+                            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">PKR</span>
+                            <Input type="number" placeholder="0.00" className="pl-9" {...field} />
                         </div>
                     </FormControl>
                     <FormMessage />
@@ -139,7 +139,7 @@ export default function SendMoneyPage() {
                     <FormLabel>Note (Optional)</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="e.g., for coffee, rent, etc."
+                        placeholder="e.g., for chai, photocopies, etc."
                         {...field}
                       />
                     </FormControl>

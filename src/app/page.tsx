@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowRight, CreditCard, Users, Zap } from 'lucide-react';
-import { Logo } from '@/components/icons';
+import { UetPeshawarLogo } from '@/components/icons';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const heroImage = PlaceHolderImages.find(p => p.id === 'hero-image');
@@ -12,9 +12,9 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       <header className="container mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2">
-          <Logo className="h-8 w-8 text-primary" />
-          <span className="text-xl font-bold tracking-tight">SmartPay IoT</span>
+        <Link href="/" className="flex items-center gap-3">
+          <UetPeshawarLogo className="h-10 w-10 text-primary" />
+          <span className="text-xl font-bold tracking-tight">UET SmartPay</span>
         </Link>
         <div className="flex items-center gap-4">
           <Button variant="ghost" asChild>
@@ -27,12 +27,15 @@ export default function Home() {
       </header>
       <main className="flex-1">
         <section className="container mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 text-center">
-          <div className="max-w-3xl mx-auto">
+          <div className="max-w-4xl mx-auto">
+            <p className="mb-2 text-primary font-semibold tracking-wide">
+              UET Peshawar - Dept. of Mechatronics Engineering
+            </p>
             <h1 className="text-4xl md:text-6xl font-extrabold tracking-tighter mb-4 font-headline">
-              The Future of <span className="text-primary">Contactless</span> Payments
+              A Campus <span className="text-primary">Digital Wallet</span> Ecosystem
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground mb-8">
-              Seamlessly integrate card tap payments into your ecosystem with our ESP32-based smart terminals and cloud wallet system.
+              Seamlessly integrate ESP32-based smart terminals with a cloud wallet system for a modern, cashless campus experience.
             </p>
             <div className="flex justify-center gap-4">
               <Button size="lg" asChild>
@@ -98,7 +101,7 @@ export default function Home() {
         </section>
       </main>
       <footer className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-muted-foreground">
-        <p>&copy; {new Date().getFullYear()} SmartPay IoT. All Rights Reserved.</p>
+        <p>&copy; {new Date().getFullYear()} UET Peshawar, Mechatronics Dept. All Rights Reserved.</p>
       </footer>
     </div>
   );

@@ -118,8 +118,8 @@ export function UsersTable() {
                                         {user.status}
                                     </Badge>
                                 </TableCell>
-                                <TableCell>${user.walletBalance.toFixed(2)}</TableCell>
-                                <TableCell>${user.dailyTransactionLimit.toFixed(2)}</TableCell>
+                                <TableCell>PKR {user.walletBalance.toFixed(2)}</TableCell>
+                                <TableCell>PKR {user.dailyTransactionLimit.toFixed(2)}</TableCell>
                                 <TableCell className="text-right">
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
@@ -184,7 +184,7 @@ function EditBalanceDialog({ user, onUpdate }: { user: User; onUpdate: (user: Us
                 <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="balance" className="text-right">
-                            Balance
+                            Balance (PKR)
                         </Label>
                         <Input
                             id="balance"
@@ -234,7 +234,7 @@ function SetDailyLimitDialog({ user, onUpdate }: { user: User; onUpdate: (user: 
                 <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
                         <Label htmlFor="limit" className="text-right">
-                            Limit
+                            Limit (PKR)
                         </Label>
                         <Input
                             id="limit"

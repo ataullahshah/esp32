@@ -4,8 +4,8 @@ import './globals.css';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'SmartPay IoT - Seamless Payments',
-  description: 'An IoT-based smart payment solution with cloud wallet integration.',
+  title: 'UET SmartPay - Mechatronics Engineering Dept.',
+  description: 'An ESP32-based digital payment system for UET Peshawar.',
 };
 
 export default function RootLayout({

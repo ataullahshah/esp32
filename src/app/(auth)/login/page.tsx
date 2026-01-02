@@ -9,15 +9,15 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Logo } from '@/components/icons';
+import { UetPeshawarLogo } from '@/components/icons';
 import { User, Shield } from 'lucide-react';
 
 export default function LoginPage() {
   return (
     <div className="w-full max-w-4xl mx-auto flex flex-col items-center">
-        <Logo className="mx-auto h-16 w-16 text-primary mb-4" />
-        <h1 className="text-3xl font-bold tracking-tight text-center mb-2">SmartPay IoT Access</h1>
-        <p className="text-muted-foreground text-center mb-8">Please select your role to sign in.</p>
+        <UetPeshawarLogo className="mx-auto h-20 w-20 text-primary mb-4" />
+        <h1 className="text-3xl font-bold tracking-tight text-center mb-2">UET SmartPay Portal</h1>
+        <p className="text-muted-foreground text-center mb-8">Mechatronics Engineering Department</p>
         
         <div className="grid md:grid-cols-2 gap-8 w-full">
             {/* Member Login Card */}
@@ -26,7 +26,7 @@ export default function LoginPage() {
                     <div className="mx-auto bg-primary/10 p-3 rounded-full w-fit">
                         <User className="h-8 w-8 text-primary" />
                     </div>
-                    <CardTitle className="text-2xl font-bold pt-4">Member Login</CardTitle>
+                    <CardTitle className="text-2xl font-bold pt-4">Student/Faculty Login</CardTitle>
                     <CardDescription>
                         Access your wallet and transaction history.
                     </CardDescription>
@@ -78,7 +78,7 @@ export default function LoginPage() {
                             <Input
                             id="admin-email"
                             type="email"
-                            placeholder="admin@smartpay.com"
+                            placeholder="admin@uetpeshawar.edu.pk"
                             required
                             defaultValue="admin@smartpay.com"
                             />

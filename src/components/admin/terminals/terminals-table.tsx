@@ -76,8 +76,8 @@ function AddTerminalDialog({ onAddTerminal }: { onAddTerminal: (terminal: Termin
                         <Input id="location" value={location} onChange={(e) => setLocation(e.target.value)} className="col-span-3" />
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="fixedAmount" className="text-right">Fixed Amount</Label>
-                        <Input id="fixedAmount" type="number" placeholder="Optional (e.g., 2.50)" value={fixedAmount} onChange={(e) => setFixedAmount(e.target.value)} className="col-span-3" />
+                        <Label htmlFor="fixedAmount" className="text-right">Fixed Amount (PKR)</Label>
+                        <Input id="fixedAmount" type="number" placeholder="Optional (e.g., 100)" value={fixedAmount} onChange={(e) => setFixedAmount(e.target.value)} className="col-span-3" />
                     </div>
                 </div>
                 <DialogFooter>
@@ -155,7 +155,7 @@ export function TerminalsTable() {
                                     </Badge>
                                 </TableCell>
                                 <TableCell>
-                                    {terminal.fixedAmount ? `$${terminal.fixedAmount.toFixed(2)}` : 'Dynamic'}
+                                    {terminal.fixedAmount ? `PKR ${terminal.fixedAmount.toFixed(2)}` : 'Dynamic'}
                                 </TableCell>
                                 <TableCell>{terminal.administrator}</TableCell>
                                 <TableCell className="text-right">

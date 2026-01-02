@@ -1,7 +1,7 @@
 'use client';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { users, terminals, transactions } from "@/lib/data";
-import { Users, Terminal, DollarSign, Activity } from "lucide-react";
+import { Users, Terminal, Wallet, Activity } from "lucide-react";
 
 export function StatsCards() {
     const totalUsers = users.length;
@@ -12,7 +12,7 @@ export function StatsCards() {
     const stats = [
         { title: "Total Users", value: totalUsers, icon: Users, change: "+2 this month" },
         { title: "Active Terminals", value: activeTerminals, icon: Terminal, change: `${terminals.length} total` },
-        { title: "Transaction Volume", value: `$${totalTransactionVolume.toLocaleString('en-US', {maximumFractionDigits: 0})}`, icon: DollarSign, change: "+12% from last month" },
+        { title: "Transaction Volume (PKR)", value: `${totalTransactionVolume.toLocaleString('en-US', {maximumFractionDigits: 0})}`, icon: Wallet, change: "+12% from last month" },
         { title: "Pending Transactions", value: pendingTransactions, icon: Activity, change: "Requires action" },
     ];
 

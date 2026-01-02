@@ -10,7 +10,7 @@ import {
   SidebarMenuButton,
   SidebarFooter,
 } from '@/components/ui/sidebar';
-import { Logo } from '@/components/icons';
+import { UetPeshawarLogo } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import {
   LayoutDashboard,
@@ -51,8 +51,8 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader>
         <Link href={role === 'admin' ? '/admin' : '/dashboard'} className="flex items-center gap-2">
-          <Logo className="h-8 w-8 text-primary" />
-          <span className="text-xl font-bold tracking-tight">SmartPay</span>
+          <UetPeshawarLogo className="h-8 w-8 text-primary" />
+          <span className="text-xl font-bold tracking-tight">UET SmartPay</span>
         </Link>
       </SidebarHeader>
       <SidebarContent className="p-2">

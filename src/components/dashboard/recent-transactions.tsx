@@ -42,13 +42,12 @@ export function RecentTransactions() {
                       </p>
                     </div>
                     <div className={`ml-auto font-medium ${amountColor}`}>
-                        {amountPrefix}${tx.amount.toFixed(2)}
+                        {amountPrefix}PKR {tx.amount.toFixed(2)}
                     </div>
                   </div>
                 )
               })}
             </div>
-          </CardContent>
-        </Card>
+          </CardContent>        </Card>
     );
 }

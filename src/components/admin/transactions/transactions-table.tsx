@@ -42,7 +42,7 @@ export function TransactionsTable({ title, limit }: TransactionsTableProps) {
                       </p>
                     </div>
                     <div className={`ml-auto font-medium text-foreground`}>
-                        ${tx.amount.toFixed(2)}
+                        PKR {tx.amount.toFixed(2)}
                     </div>
                   </div>
               ))}

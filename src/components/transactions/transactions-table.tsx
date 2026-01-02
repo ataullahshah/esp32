@@ -112,7 +112,7 @@ export function TransactionsTable() {
                                     </TableCell>
                                     <TableCell>{format(tx.timestamp, 'MMM d, yyyy')}</TableCell>
                                     <TableCell className={`text-right font-medium ${amountColor}`}>
-                                      {amountPrefix}${tx.amount.toFixed(2)}
+                                      {amountPrefix}PKR {tx.amount.toFixed(2)}
                                     </TableCell>
                                 </TableRow>
                             );

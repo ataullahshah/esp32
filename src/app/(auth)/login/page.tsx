@@ -22,7 +22,7 @@ export default function LoginPage() {
         
         <div className="grid md:grid-cols-2 gap-8 w-full">
             {/* Member Login Card */}
-            <Card>
+            <Card className="bg-white/30 dark:bg-black/30 backdrop-blur-lg border-white/20">
                 <CardHeader className="text-center">
                     <div className="mx-auto bg-primary/10 p-3 rounded-full w-fit">
                         <User className="h-8 w-8 text-primary" />
@@ -42,11 +42,12 @@ export default function LoginPage() {
                         placeholder="m@example.com"
                         required
                         defaultValue="ali@university.edu"
+                        className="bg-white/50 dark:bg-black/50"
                         />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="member-password">Password</Label>
-                        <Input id="member-password" type="password" required defaultValue="ali123" />
+                        <Input id="member-password" type="password" required defaultValue="ali123" className="bg-white/50 dark:bg-black/50" />
                     </div>
                     <Button type="submit" className="w-full" asChild>
                         <Link href="/dashboard">Login as Member</Link>
@@ -62,7 +63,7 @@ export default function LoginPage() {
             </Card>
 
             {/* Admin Login Card */}
-            <Card className="border-primary/50 shadow-lg">
+            <Card className="bg-white/30 dark:bg-black/30 backdrop-blur-lg border-primary/20 shadow-lg">
                 <CardHeader className="text-center">
                     <div className="mx-auto bg-primary/10 p-3 rounded-full w-fit">
                         <Shield className="h-8 w-8 text-primary" />
@@ -82,11 +83,12 @@ export default function LoginPage() {
                             placeholder="admin@esp.com"
                             required
                             defaultValue={admin.Email}
+                            className="bg-white/50 dark:bg-black/50"
                             />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="admin-password">Password</Label>
-                            <Input id="admin-password" type="password" required defaultValue={admin.password} />
+                            <Input id="admin-password" type="password" required defaultValue={admin.password} className="bg-white/50 dark:bg-black/50" />
                         </div>
                         <Button type="submit" className="w-full" variant="default" asChild>
                              <Link href="/admin?role=admin">Login as Admin</Link>

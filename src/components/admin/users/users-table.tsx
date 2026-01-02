@@ -9,16 +9,28 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge";
-import { users } from "@/lib/data";
+import { users as initialUsers } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import type { User } from '@/lib/types';
 
 export function UsersTable() {
     const [searchTerm, setSearchTerm] = React.useState('');
+    const [users, setUsers] = React.useState<User[]>(initialUsers);
+
+    const toggleUserStatus = (userId: string) => {
+        setUsers(prev =>
+            prev.map(u =>
+                u.id === userId
+                    ? { ...u, status: u.status === 'active' ? 'inactive' : 'active' }
+                    : u
+            )
+        );
+    };
 
     const filteredUsers = users.filter(user =>
         user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -85,7 +97,10 @@ export function UsersTable() {
                                             <DropdownMenuItem>View Details</DropdownMenuItem>
                                             <DropdownMenuItem>Edit Balance</DropdownMenuItem>
                                             <DropdownMenuItem>Set Daily Limit</DropdownMenuItem>
-                                            <DropdownMenuItem className="text-red-500">
+                                            <DropdownMenuItem
+                                                className="text-red-500"
+                                                onClick={() => toggleUserStatus(user.id)}
+                                            >
                                                 {user.status === 'active' ? 'Disable Account' : 'Enable Account'}
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>

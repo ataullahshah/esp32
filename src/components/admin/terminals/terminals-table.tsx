@@ -9,15 +9,102 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge";
-import { terminals } from "@/lib/data";
+import { terminals as initialTerminals, users } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, PlusCircle, Terminal as TerminalIcon } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import type { Terminal } from '@/lib/types';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+function AddTerminalDialog({ onAddTerminal }: { onAddTerminal: (terminal: Terminal) => void }) {
+    const [open, setOpen] = React.useState(false);
+    const [location, setLocation] = React.useState('');
+    const [fixedAmount, setFixedAmount] = React.useState('');
+    const { toast } = useToast();
+
+    const handleAdd = () => {
+        if (!location) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Location is required.' });
+            return;
+        }
+
+        const newTerminal: Terminal = {
+            id: `term-${Math.floor(Math.random() * 1000)}`,
+            location,
+            status: 'active',
+            fixedAmount: fixedAmount ? parseFloat(fixedAmount) : null,
+            administrator: 'Admin User',
+        };
+        
+        onAddTerminal(newTerminal);
+        toast({ title: 'Success', description: 'Terminal added successfully.' });
+        setLocation('');
+        setFixedAmount('');
+        setOpen(false);
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button>
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add Terminal
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Add New Terminal</DialogTitle>
+                    <DialogDescription>
+                        Fill in the details for the new terminal. Click save when you're done.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="location" className="text-right">Location</Label>
+                        <Input id="location" value={location} onChange={(e) => setLocation(e.target.value)} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="fixedAmount" className="text-right">Fixed Amount</Label>
+                        <Input id="fixedAmount" type="number" placeholder="Optional (e.g., 2.50)" value={fixedAmount} onChange={(e) => setFixedAmount(e.target.value)} className="col-span-3" />
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button onClick={handleAdd}>Save Terminal</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
 
 export function TerminalsTable() {
     const [searchTerm, setSearchTerm] = React.useState('');
+    const [terminals, setTerminals] = React.useState<Terminal[]>(initialTerminals);
+
+    const handleAddTerminal = (newTerminal: Terminal) => {
+        setTerminals(prev => [...prev, newTerminal]);
+    };
+
+    const toggleTerminalStatus = (terminalId: string) => {
+        setTerminals(prev =>
+            prev.map(t =>
+                t.id === terminalId
+                    ? { ...t, status: t.status === 'active' ? 'inactive' : 'active' }
+                    : t
+            )
+        );
+    };
 
     const filteredTerminals = terminals.filter(terminal =>
         terminal.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -36,9 +123,7 @@ export function TerminalsTable() {
                             onChange={(e) => setSearchTerm(e.target.value)}
                             className="w-full max-w-sm"
                         />
-                         <Button>
-                            <PlusCircle className="mr-2 h-4 w-4" /> Add Terminal
-                        </Button>
+                         <AddTerminalDialog onAddTerminal={handleAddTerminal} />
                     </div>
                 </div>
             </CardHeader>
@@ -85,7 +170,10 @@ export function TerminalsTable() {
                                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                             <DropdownMenuItem>Edit Location</DropdownMenuItem>
                                             <DropdownMenuItem>Set Fixed Amount</DropdownMenuItem>
-                                            <DropdownMenuItem className="text-red-500">
+                                            <DropdownMenuItem
+                                                className="text-red-500"
+                                                onClick={() => toggleTerminalStatus(terminal.id)}
+                                            >
                                                 {terminal.status === 'active' ? 'Disable Terminal' : 'Enable Terminal'}
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>

@@ -1,10 +1,9 @@
-import React, { Suspense } from "react";
+import React from "react";
 import { StatsCards } from "@/components/admin/stats-cards";
 import { TransactionsTable } from "@/components/admin/transactions/transactions-table";
 import { SystemUsageChart } from "@/components/admin/system-usage-chart";
-import { Skeleton } from "@/components/ui/skeleton";
 
-function AdminOverview() {
+export default function AdminOverviewPage() {
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
@@ -18,14 +17,5 @@ function AdminOverview() {
         </div>
       </div>
     </div>
-  );
-}
-
-
-export default function AdminOverviewPage() {
-  return (
-    <Suspense fallback={<Skeleton className="h-full w-full" />}>
-      <AdminOverview />
-    </Suspense>
   );
 }

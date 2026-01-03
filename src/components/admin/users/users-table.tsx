@@ -13,7 +13,7 @@ import { users as initialUsers, config } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CreditCard, MoreHorizontal } from 'lucide-react';
+import { CreditCard, MoreHorizontal, PlusCircle } from 'lucide-react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import type { User } from '@/lib/types';
@@ -21,10 +21,96 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 
+function AddUserDialog({ onAddUser }: { onAddUser: (user: User) => void }) {
+    const [open, setOpen] = React.useState(false);
+    const [name, setName] = React.useState('');
+    const [email, setEmail] = React.useState('');
+    const [phone, setPhone] = React.useState('');
+    const [cardId, setCardId] = React.useState('');
+    const [balance, setBalance] = React.useState('0');
+    const { toast } = useToast();
+
+    const handleAddUser = () => {
+        if (!name || !email || !cardId) {
+            toast({ variant: 'destructive', title: 'Error', description: 'Name, Email, and Card ID are required.' });
+            return;
+        }
+
+        const newUser: User = {
+            card_id: cardId,
+            name,
+            email,
+            phone,
+            balance: parseFloat(balance),
+            status: 'active',
+            role: 'member',
+        };
+        
+        onAddUser(newUser);
+        toast({ title: 'Success', description: 'User added successfully.' });
+        
+        // Reset form and close dialog
+        setName('');
+        setEmail('');
+        setPhone('');
+        setCardId('');
+        setBalance('0');
+        setOpen(false);
+    };
+
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button>
+                    <PlusCircle className="mr-2 h-4 w-4" /> Add User
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Add New User</DialogTitle>
+                    <DialogDescription>
+                        Fill in the details to create a new user account.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="name" className="text-right">Name</Label>
+                        <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="email" className="text-right">Email</Label>
+                        <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="col-span-3" />
+                    </div>
+                     <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="phone" className="text-right">Phone</Label>
+                        <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="cardId" className="text-right">Card ID</Label>
+                        <Input id="cardId" placeholder="e.g., A1B2C3D4" value={cardId} onChange={(e) => setCardId(e.target.value)} className="col-span-3" />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="balance" className="text-right">Initial Balance</Label>
+                        <Input id="balance" type="number" value={balance} onChange={(e) => setBalance(e.target.value)} className="col-span-3" />
+                    </div>
+                </div>
+                <DialogFooter>
+                    <Button onClick={handleAddUser}>Save User</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+
 export function UsersTable() {
     const [searchTerm, setSearchTerm] = React.useState('');
     const [users, setUsers] = React.useState<User[]>(initialUsers);
     const { toast } = useToast();
+    
+    const handleAddUser = (newUser: User) => {
+        setUsers(prev => [newUser, ...prev]);
+    };
 
     const handleUpdateUser = (updatedUser: User) => {
         setUsers(prev => prev.map(u => u.card_id === updatedUser.card_id ? updatedUser : u));
@@ -51,12 +137,14 @@ export function UsersTable() {
             <CardHeader>
                 <div className="flex items-center justify-between">
                     <CardTitle>All Users</CardTitle>
-                    <div className="w-full max-w-sm">
+                    <div className="flex items-center gap-2">
                         <Input 
                             placeholder="Search by name, email, or card ID..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full max-w-sm"
                         />
+                        <AddUserDialog onAddUser={handleAddUser} />
                     </div>
                 </div>
             </CardHeader>
@@ -92,6 +180,7 @@ export function UsersTable() {
                                             <CreditCard className="mr-2 h-4 w-4 text-muted-foreground" />
                                             {user.card_id}
                                         </div>
+
                                     ) : (
                                         <span className="text-sm text-muted-foreground">N/A</span>
                                     )}
